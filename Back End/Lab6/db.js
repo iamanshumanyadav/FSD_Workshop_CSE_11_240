@@ -3,10 +3,10 @@ import mongoose from "mongoose";
 const connectDB = async () => {
     try {
         await mongoose.connect(process.env.MONGO_URI);
-        console.log("Connected to MongoDB successfully");
+        console.log("MongoDB connected successfully");
     } catch (error) {
-        console.error("Error connecting to MongoDB:", error.message);
-        process.exit(1);
+        console.log("MongoDB connection failed:", error.message);
+        throw error;
     }
 };
 

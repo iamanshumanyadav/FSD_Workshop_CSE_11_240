@@ -1,18 +1,20 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+
 import connectDB from "./db.js";
+import Student from "./models/student.js";
 
 dotenv.config();
-connectDB();
 
 const app = express();
+const port = process.env.PORT || 3000;
 
+// Middleware
 app.use(cors());
 app.use(express.json());
 
-const port = process.env.PORT || 3000;
-
+// Request logger
 app.use((req, res, next) => {
     const start = Date.now();
 
@@ -28,17 +30,22 @@ app.use((req, res, next) => {
     next();
 });
 
+// Temporary user data
 let userData = [
-    { id: 1, name: "Aayushi Sharma", phone: "7827536087", email: "aayushi@gmail.com" },
-    { id: 2, name: "Anshika Tomar", phone: "7845336087", email: "anshika@gmail.com" },
-    { id: 3, name: "ANSHUMAN YADAV", phone: "7080131111", email: "anshuman@gmail.com" },
-    { id: 4, name: "Aditi Sehrawat", phone: "7827893273", email: "aditi@gmail.com" }
+    { id: 1, name: "rohit kumar", phone: "55653128", email: "rohit@gmail.com" },
+    { id: 2, name: "mohit kumar", phone: "788854857", email: "mohit@gmail.com" },
+    { id: 3, name: "sushil Sharma", phone: "2937536087", email: "sushil@gmail.com" },
+    { id: 4, name: "Abhi Sehrawat", phone: "7827893273", email: "abhi@gmail.com" }
 ];
 
+// HOME API
 app.get("/", (req, res) => {
-    res.status(200).json({ message: "Welcome to user API" });
+    res.status(200).json({
+        message: "Welcome to user API"
+    });
 });
 
+// GET ALL USERS
 app.get("/user", (req, res) => {
     res.status(200).json({
         message: "All users fetched successfully",
@@ -46,6 +53,7 @@ app.get("/user", (req, res) => {
     });
 });
 
+// GET USER IDS
 app.get("/user/ids", (req, res) => {
     const ids = userData.map(user => user.id);
 
@@ -55,6 +63,7 @@ app.get("/user/ids", (req, res) => {
     });
 });
 
+// GET USER BY ID
 app.get("/user/:id", (req, res) => {
     const id = parseInt(req.params.id);
 
@@ -72,6 +81,7 @@ app.get("/user/:id", (req, res) => {
     });
 });
 
+// CREATE USER
 app.post("/create", (req, res) => {
     try {
         const { name, email, phone } = req.body;
@@ -91,14 +101,13 @@ app.post("/create", (req, res) => {
         });
 
     } catch (error) {
-        console.log(error.message);
-
         res.status(500).json({
-            error: "Internal Server Error"
+            error: error.message
         });
     }
 });
 
+// UPDATE USER
 app.put("/user/:id", (req, res) => {
     const id = parseInt(req.params.id);
 
@@ -121,6 +130,7 @@ app.put("/user/:id", (req, res) => {
     });
 });
 
+// DELETE USER
 app.delete("/user/:id", (req, res) => {
     const id = parseInt(req.params.id);
 
@@ -139,6 +149,64 @@ app.delete("/user/:id", (req, res) => {
     });
 });
 
-app.listen(port, () => {
-    console.log(`Server is running on port ${port}`);
+// --------------------------------
+// STUDENT APIs - MONGODB
+// --------------------------------
+
+// POST STUDENT
+app.post("/students", async (req, res) => {
+    try {
+        const student = await Student.create({
+            name: req.body.name,
+            email: req.body.email,
+            course: req.body.course
+        });
+
+        res.status(201).json({
+            message: "Student created successfully",
+            student
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            error: error.message
+        });
+    }
 });
+
+// GET ALL STUDENTS
+app.get("/students", async (req, res) => {
+    try {
+        const students = await Student.find();
+
+        res.status(200).json({
+            message: "Students fetched successfully",
+            students
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            error: error.message
+        });
+    }
+});
+
+// --------------------------------
+// CONNECT DATABASE AND START SERVER
+// --------------------------------
+
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        app.listen(port, () => {
+            console.log(`Server is running on port ${port}`);
+        });
+
+    } catch (error) {
+        console.error("Failed to start server:", error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
